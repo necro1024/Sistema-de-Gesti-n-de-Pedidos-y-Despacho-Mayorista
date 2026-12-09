@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sistema de Gestión de Pedidos y Despacho Mayorista">
+  <title>Sistema de Gestión de Pedidos y Despacho Mayorista</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">G</span>
+      <div>
+        <strong>GLORIA</strong>
+        <small>Logística y distribución</small>
+      </div>
+    </div>
+    <span class="environment">PROTOTIPO ACADÉMICO</span>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">GESTIÓN LOGÍSTICA</p>
+        <h1>Sistema de Gestión de Pedidos y Despacho Mayorista</h1>
+        <p class="subtitle">Panel de control para el seguimiento de pedidos, preparación y despacho.</p>
+      </div>
+      <div class="date-card">
+        <span>FECHA DE TRABAJO</span>
+        <strong id="current-date">—</strong>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Resumen del sistema">
+      <article class="stat-card">
+        <span>Pedidos registrados</span>
+        <strong id="orders-count">0</strong>
+        <small>Total almacenado en este navegador</small>
+      </article>
+      <article class="stat-card">
+        <span>Pendientes</span>
+        <strong id="pending-count">0</strong>
+        <small>Por atender</small>
+      </article>
+      <article class="stat-card">
+        <span>En despacho</span>
+        <strong id="dispatch-count">0</strong>
+        <small>En proceso de salida</small>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">OPERACIONES</p>
+          <h2>Pedidos mayoristas</h2>
+        </div>
+        <button class="button button-primary" id="new-order-button" type="button">+ Nuevo pedido</button>
+      </div>
+
+      <form class="order-form hidden" id="order-form">
+        <div class="form-heading">
+          <h3>Registrar pedido</h3>
+          <button class="icon-button" id="close-form-button" type="button" aria-label="Cerrar formulario">×</button>
+        </div>
+        <label>
+          Cliente
+          <input id="customer-name" name="customer" maxlength="100" required placeholder="Nombre o razón social">
+        </label>
+        <label>
+          Número de pedido
+          <input id="order-reference" name="reference" maxlength="30" required placeholder="Ej. PED-0001">
+        </label>
+        <label>
+          Observaciones
+          <input id="order-notes" name="notes" maxlength="180" placeholder="Detalle opcional">
+        </label>
+        <div class="form-actions">
+          <button class="button button-secondary" id="cancel-button" type="button">Cancelar</button>
+          <button class="button button-primary" type="submit">Guardar pedido</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>N.º pedido</th>
+              <th>Cliente</th>
+              <th>Fecha de registro</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table">
+            <tr class="empty-row"><td colspan="4">Todavía no hay pedidos registrados.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="storage-note">Los registros de esta versión se guardan únicamente en el almacenamiento local del navegador.</p>
+    </section>
+  </main>
+
+  <footer>Proyecto académico · Ingeniería de Sistemas</footer>
+</body>
+</html>
