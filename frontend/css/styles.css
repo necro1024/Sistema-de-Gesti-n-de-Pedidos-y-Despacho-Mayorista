@@ -76,6 +76,15 @@ td { padding: 13px 12px; border-bottom: 1px solid var(--line); font-size: 13px; 
 .details-list { display: grid; gap: 6px; color: #56657a; font-size: 12px; }
 .details-list strong { color: var(--navy); }
 .storage-note { margin: 15px 0 0; }
+
+.customers-workspace { margin-bottom: 22px; }
+.customer-form { margin: 22px 0; padding: 22px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfe; }
+.customer-form .form-grid { margin-top: 4px; }
+select { width: 100%; padding: 11px 12px; border: 1px solid #d8e0e9; border-radius: 6px; background: white; color: #182538; font: inherit; font-size: 13px; }
+select:focus { outline: 2px solid #d9273533; border-color: var(--red); }
+.customers-table { min-width: 850px; }
+.customers-table td { max-width: 230px; overflow-wrap: anywhere; }
+
 footer { padding: 22px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 11px; }
 @media (max-width: 700px) {
   .topbar { padding: 0 5vw; }
