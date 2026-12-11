@@ -198,6 +198,51 @@ function renderOrderDetails(order) {
 elements.date.textContent = new Intl.DateTimeFormat("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
 elements.orderDate.value = localDateValue();
 
+function showCatalogForm(visible) {
+  elements.catalogForm.classList.toggle("hidden", !visible);
+  if (visible) elements.catalogCode.focus();
+}
+
+elements.newCatalogProductButton.addEventListener("click", () => {
+  elements.catalogForm.reset();
+  showCatalogForm(true);
+});
+elements.closeCatalogFormButton.addEventListener("click", () => showCatalogForm(false));
+elements.cancelCatalogFormButton.addEventListener("click", () => showCatalogForm(false));
+
+elements.catalogForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const product = {
+    id: globalThis.crypto?.randomUUID?.() || "PROD-" + Date.now(),
+    code: elements.catalogCode.value.trim(),
+    name: elements.catalogName.value.trim(),
+    category: elements.catalogCategory.value.trim(),
+    unit: elements.catalogUnit.value.trim(),
+    unitPrice: Number(elements.catalogPrice.value),
+    createdAt: new Date().toISOString()
+  };
+
+  if (!Number.isFinite(product.unitPrice) || product.unitPrice <= 0) {
+    alert("Ingresa un precio unitario mayor que cero.");
+    elements.catalogPrice.focus();
+    return;
+  }
+
+  const products = loadProducts();
+  if (products.some(item => item.code.toLowerCase() === product.code.toLowerCase())) {
+    alert("Ya existe un producto registrado con ese código.");
+    elements.catalogCode.focus();
+    return;
+  }
+
+  products.unshift(product);
+  if (!saveCollection(PRODUCTS_KEY, products, "No fue posible guardar el producto en el navegador.")) return;
+  elements.catalogForm.reset();
+  showCatalogForm(false);
+  renderCatalog();
+  alert("El producto se registró correctamente.");
+});
+
 elements.newCustomerButton.addEventListener("click", () => { elements.customerForm.reset(); showCustomerForm(true); });
 elements.closeCustomerButton.addEventListener("click", () => showCustomerForm(false));
 elements.cancelCustomerButton.addEventListener("click", () => showCustomerForm(false));
@@ -248,6 +293,9 @@ elements.customerSelect.addEventListener("change", () => {
   if (customer) elements.destination.value = customer.zone;
 });
 elements.productsBody.addEventListener("input", calculateTotals);
+elements.productsBody.addEventListener("change", event => {
+  if (event.target.matches(".product-select")) updateProductRow(event.target.closest(".product-row"));
+});
 elements.productsBody.addEventListener("click", event => {
   const button = event.target.closest(".remove-product");
   if (!button) return;
@@ -282,7 +330,7 @@ elements.form.addEventListener("submit", event => {
     alert("Completa todos los campos obligatorios del pedido.");
     return;
   }
-  if (!products.length || products.some(product => !product.name || !Number.isInteger(product.quantity) ||
+  if (!products.length || products.some(product => !product.productId || !product.name || !Number.isInteger(product.quantity) ||
       product.quantity < 1 || !Number.isFinite(product.unitPrice) || product.unitPrice <= 0)) {
     alert("Verifica los productos: cada uno debe tener nombre, cantidad entera y precio mayor que cero.");
     return;
@@ -310,4 +358,5 @@ elements.form.addEventListener("submit", event => {
   alert("El pedido se registró correctamente.");
 });
 renderCustomers();
+renderCatalog();
 render();
