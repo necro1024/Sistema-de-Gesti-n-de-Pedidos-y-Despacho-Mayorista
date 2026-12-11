@@ -1,5 +1,6 @@
 const STORAGE_KEY = "gloria_pedidos_mayoristas";
 const CUSTOMERS_KEY = "gloria_clientes_mayoristas";
+const PRODUCTS_KEY = "gloria_catalogo_productos";
 const IGV_RATE = 0.18;
 const elements = {
   date: document.querySelector("#current-date"), ordersCount: document.querySelector("#orders-count"),
@@ -18,7 +19,17 @@ const elements = {
   customerRuc: document.querySelector("#customer-ruc"), customerBusinessName: document.querySelector("#customer-business-name"),
   customerContact: document.querySelector("#customer-contact"), customerPhone: document.querySelector("#customer-phone"),
   customerAddress: document.querySelector("#customer-address"), customerZone: document.querySelector("#customer-zone"),
-  customersTable: document.querySelector("#customers-table")
+  customersTable: document.querySelector("#customers-table"),
+  catalogForm: document.querySelector("#catalog-form"),
+  newCatalogProductButton: document.querySelector("#new-catalog-product-button"),
+  closeCatalogFormButton: document.querySelector("#close-catalog-form-button"),
+  cancelCatalogFormButton: document.querySelector("#cancel-catalog-form-button"),
+  catalogCode: document.querySelector("#catalog-product-code"),
+  catalogName: document.querySelector("#catalog-product-name"),
+  catalogCategory: document.querySelector("#catalog-product-category"),
+  catalogUnit: document.querySelector("#catalog-product-unit"),
+  catalogPrice: document.querySelector("#catalog-product-price"),
+  catalogTable: document.querySelector("#catalog-table")
 };
 const money = value => new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN", minimumFractionDigits: 2 }).format(Number(value) || 0);
 function localDateValue(date = new Date()) {
@@ -30,6 +41,7 @@ function readStorage(key) {
 }
 function loadOrders() { return readStorage(STORAGE_KEY); }
 function loadCustomers() { return readStorage(CUSTOMERS_KEY); }
+function loadProducts() { return readStorage(PRODUCTS_KEY); }
 function saveCollection(key, records, message) {
   try { localStorage.setItem(key, JSON.stringify(records)); return true; }
   catch { alert(message); return false; }
@@ -75,24 +87,66 @@ function renderCustomers() {
   }
   renderCustomerOptions();
 }
+function renderCatalog() {
+  const products = loadProducts();
+  if (!products.length) {
+    elements.catalogTable.innerHTML = '<tr class="empty-row"><td colspan="5">Todavía no hay productos registrados.</td></tr>';
+  } else {
+    elements.catalogTable.innerHTML = products.map(product =>
+      '<tr><td><strong>' + escapeHtml(product.code) + '</strong></td>' +
+      '<td>' + escapeHtml(product.name) + '</td>' +
+      '<td>' + escapeHtml(product.category) + '</td>' +
+      '<td>' + escapeHtml(product.unit) + '</td>' +
+      '<td>' + money(product.unitPrice) + '</td></tr>'
+    ).join("");
+  }
+}
+
+function renderProductOptions(selectedId = "") {
+  const products = loadProducts();
+  return '<option value="">Selecciona un producto</option>' + products.map(product =>
+    '<option value="' + escapeHtml(product.id) + '" ' + (product.id === selectedId ? "selected" : "") + '>' +
+    escapeHtml(product.code + " — " + product.name) + '</option>'
+  ).join("");
+}
+
 function addProductRow(product = {}) {
   const row = document.createElement("tr");
   row.className = "product-row";
-  row.innerHTML = '<td><input class="product-name" type="text" maxlength="100" required aria-label="Nombre del producto" placeholder="Ej. Leche evaporada" value="' + escapeHtml(product.name || "") + '"></td>' +
+  row.innerHTML = '<td><select class="product-select" required aria-label="Producto">' +
+    renderProductOptions(product.productId || "") + '</select></td>' +
     '<td><input class="number-input product-quantity" type="number" min="1" step="1" required aria-label="Cantidad" placeholder="0" value="' + (product.quantity ?? 1) + '"></td>' +
-    '<td><input class="number-input product-price" type="number" min="0.01" step="0.01" required aria-label="Precio unitario" placeholder="0.00" value="' + (product.unitPrice ?? "") + '"></td>' +
+    '<td><input class="number-input product-price" type="number" min="0.01" step="0.01" readonly aria-label="Precio unitario" placeholder="0.00" value="' + (product.unitPrice ?? "") + '"></td>' +
     '<td class="line-subtotal">S/ 0.00</td><td><button class="remove-product" type="button" aria-label="Eliminar producto">Eliminar</button></td>';
   elements.productsBody.appendChild(row);
+  if (product.productId) updateProductRow(row);
   calculateTotals();
 }
+
+function updateProductRow(row) {
+  const selected = loadProducts().find(item => item.id === row.querySelector(".product-select").value);
+  const priceInput = row.querySelector(".product-price");
+  priceInput.value = selected ? Number(selected.unitPrice).toFixed(2) : "";
+  calculateTotals();
+}
+
 function readProductRows() {
   return [...elements.productsBody.querySelectorAll(".product-row")].map(row => {
-    const name = row.querySelector(".product-name").value.trim();
+    const product = loadProducts().find(item => item.id === row.querySelector(".product-select").value);
     const quantity = Number(row.querySelector(".product-quantity").value);
     const unitPrice = Number(row.querySelector(".product-price").value);
-    return { name, quantity, unitPrice, subtotal: Math.round(quantity * unitPrice * 100) / 100 };
+    return {
+      productId: product?.id || "",
+      code: product?.code || "",
+      name: product?.name || "",
+      unit: product?.unit || "",
+      quantity,
+      unitPrice,
+      subtotal: Math.round(quantity * unitPrice * 100) / 100
+    };
   });
 }
+
 function calculateTotals() {
   let subtotal = 0;
   elements.productsBody.querySelectorAll(".product-row").forEach(row => {
