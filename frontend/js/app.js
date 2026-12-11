@@ -1,6 +1,7 @@
 const STORAGE_KEY = "gloria_pedidos_mayoristas";
 const CUSTOMERS_KEY = "gloria_clientes_mayoristas";
 const PRODUCTS_KEY = "gloria_catalogo_productos";
+const DISPATCHES_KEY = "gloria_despachos_mayoristas";
 const IGV_RATE = 0.18;
 const elements = {
   date: document.querySelector("#current-date"), ordersCount: document.querySelector("#orders-count"),
@@ -29,7 +30,16 @@ const elements = {
   catalogCategory: document.querySelector("#catalog-product-category"),
   catalogUnit: document.querySelector("#catalog-product-unit"),
   catalogPrice: document.querySelector("#catalog-product-price"),
-  catalogTable: document.querySelector("#catalog-table")
+  catalogTable: document.querySelector("#catalog-table"),
+  dispatchPendingTable: document.querySelector("#dispatch-pending-table"),
+  dispatchHistoryTable: document.querySelector("#dispatch-history-table"),
+  dispatchPendingSummary: document.querySelector("#dispatch-pending-summary"),
+  dispatchForm: document.querySelector("#dispatch-form"),
+  dispatchDate: document.querySelector("#dispatch-date"),
+  dispatchResponsible: document.querySelector("#dispatch-responsible"),
+  dispatchNotes: document.querySelector("#dispatch-notes"),
+  dispatchSelectedOrder: document.querySelector("#dispatch-selected-order"),
+  cancelDispatchButton: document.querySelector("#cancel-dispatch-button")
 };
 const money = value => new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN", minimumFractionDigits: 2 }).format(Number(value) || 0);
 function localDateValue(date = new Date()) {
@@ -42,6 +52,7 @@ function readStorage(key) {
 function loadOrders() { return readStorage(STORAGE_KEY); }
 function loadCustomers() { return readStorage(CUSTOMERS_KEY); }
 function loadProducts() { return readStorage(PRODUCTS_KEY); }
+function loadDispatches() { return readStorage(DISPATCHES_KEY); }
 function saveCollection(key, records, message) {
   try { localStorage.setItem(key, JSON.stringify(records)); return true; }
   catch { alert(message); return false; }
@@ -164,6 +175,46 @@ function calculateTotals() {
   elements.grandTotal.textContent = money(total);
   return { subtotal, igv, total };
 }
+
+let selectedDispatchOrderId = null;
+function closeDispatchForm() {
+  selectedDispatchOrderId = null;
+  elements.dispatchForm.classList.add("hidden");
+  elements.dispatchForm.reset();
+}
+function openDispatchForm(orderId) {
+  const order = loadOrders().find(item => item.id === orderId);
+  if (!order || (order.status || "Pendiente") !== "Pendiente") {
+    alert("Este pedido ya no está disponible para despacho.");
+    renderDispatches();
+    return;
+  }
+  selectedDispatchOrderId = orderId;
+  elements.dispatchSelectedOrder.textContent = order.reference + " · " + order.customer + " · " + order.destination;
+  elements.dispatchDate.value = localDateValue();
+  elements.dispatchResponsible.value = "";
+  elements.dispatchNotes.value = "";
+  elements.dispatchForm.classList.remove("hidden");
+  elements.dispatchResponsible.focus();
+}
+function renderDispatches() {
+  const orders = loadOrders();
+  const pending = orders.filter(order => (order.status || "Pendiente") === "Pendiente");
+  const dispatches = loadDispatches();
+  elements.dispatchPendingSummary.textContent = pending.length + (pending.length === 1 ? " pedido pendiente" : " pedidos pendientes");
+  elements.dispatchPendingTable.innerHTML = pending.length ? pending.map(order =>
+    '<tr><td><strong>' + escapeHtml(order.reference) + '</strong></td>' +
+    '<td>' + escapeHtml(order.customer) + '</td><td>' + escapeHtml(order.destination || "—") + '</td>' +
+    '<td>' + money(order.total) + '</td><td><button class="dispatch-action" type="button" data-dispatch-order="' +
+    escapeHtml(order.id) + '">Preparar despacho</button></td></tr>'
+  ).join("") : '<tr class="empty-row"><td colspan="5">No hay pedidos pendientes.</td></tr>';
+  elements.dispatchHistoryTable.innerHTML = dispatches.length ? dispatches.map(dispatch =>
+    '<tr><td><strong>' + escapeHtml(dispatch.reference) + '</strong></td>' +
+    '<td>' + escapeHtml(dispatch.customer) + '</td><td>' + escapeHtml(dispatch.destination) + '</td>' +
+    '<td>' + formatDate(dispatch.dispatchDate) + '</td><td>' + escapeHtml(dispatch.responsible) + '</td>' +
+    '<td>' + escapeHtml(dispatch.notes || "—") + '</td></tr>'
+  ).join("") : '<tr class="empty-row"><td colspan="6">Todavía no hay despachos registrados.</td></tr>';
+}
 function render() {
   const orders = loadOrders();
   elements.ordersCount.textContent = orders.length;
@@ -175,10 +226,11 @@ function render() {
   }
   elements.table.innerHTML = orders.map(order => {
     const status = order.status || "Pendiente";
+    const statusClass = status === "Despachado" ? "status-dispatched" : "status-pending";
     return '<tr><td><strong>' + escapeHtml(order.reference) + '</strong></td>' +
       '<td>' + escapeHtml(order.customer) + '</td><td>' + escapeHtml(order.destination || "No especificado") + '</td>' +
       '<td>' + formatDate(order.orderDate || order.createdAt?.slice(0, 10)) + '</td>' +
-      '<td><strong>' + money(order.total) + '</strong></td><td><span class="status">' + escapeHtml(status) + '</span></td>' +
+      '<td><strong>' + money(order.total) + '</strong></td><td><span class="status ' + statusClass + '">' + escapeHtml(status) + '</span></td>' +
       '<td><button class="details-button" type="button" data-order-id="' + escapeHtml(order.id) + '">Ver detalle</button></td></tr>' +
       '<tr class="details-row hidden" id="details-' + escapeHtml(order.id) + '"><td colspan="7">' + renderOrderDetails(order) + '</td></tr>';
   }).join("");
@@ -306,6 +358,59 @@ elements.productsBody.addEventListener("click", event => {
   button.closest(".product-row").remove();
   calculateTotals();
 });
+
+elements.dispatchPendingTable.addEventListener("click", event => {
+  const button = event.target.closest("[data-dispatch-order]");
+  if (button) openDispatchForm(button.dataset.dispatchOrder);
+});
+elements.cancelDispatchButton.addEventListener("click", closeDispatchForm);
+elements.dispatchForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const orders = loadOrders();
+  const order = orders.find(item => item.id === selectedDispatchOrderId);
+  if (!order || (order.status || "Pendiente") !== "Pendiente") {
+    alert("No se encontró un pedido pendiente para registrar.");
+    closeDispatchForm();
+    render();
+    renderDispatches();
+    return;
+  }
+  const dispatchDate = elements.dispatchDate.value;
+  const responsible = elements.dispatchResponsible.value.trim();
+  if (!dispatchDate || !responsible) {
+    alert("Completa la fecha y el responsable del despacho.");
+    return;
+  }
+  if (dispatchDate < (order.orderDate || "")) {
+    alert("La fecha de despacho no puede ser anterior a la fecha del pedido.");
+    elements.dispatchDate.focus();
+    return;
+  }
+  const dispatches = loadDispatches();
+  if (dispatches.some(item => item.orderId === order.id)) {
+    alert("Este pedido ya cuenta con un despacho registrado.");
+    return;
+  }
+  const dispatch = {
+    id: globalThis.crypto?.randomUUID?.() || "DES-" + Date.now(),
+    orderId: order.id,
+    reference: order.reference,
+    customer: order.customer,
+    destination: order.destination,
+    total: order.total,
+    dispatchDate,
+    responsible,
+    notes: elements.dispatchNotes.value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  const updatedOrders = orders.map(item => item.id === order.id ? { ...item, status: "Despachado" } : item);
+  if (!saveCollection(DISPATCHES_KEY, [dispatch, ...dispatches], "No fue posible guardar el despacho en el navegador.")) return;
+  if (!saveCollection(STORAGE_KEY, updatedOrders, "El despacho se guardó, pero no se pudo actualizar el estado del pedido. Verifica el almacenamiento del navegador.")) return;
+  closeDispatchForm();
+  render();
+  renderDispatches();
+  alert("El despacho se registró correctamente y el pedido cambió a estado Despachado.");
+});
 elements.table.addEventListener("click", event => {
   const button = event.target.closest(".details-button");
   if (!button) return;
@@ -360,3 +465,4 @@ elements.form.addEventListener("submit", event => {
 renderCustomers();
 renderCatalog();
 render();
+renderDispatches();
