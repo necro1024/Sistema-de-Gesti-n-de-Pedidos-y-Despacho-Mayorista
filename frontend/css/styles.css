@@ -129,3 +129,47 @@ footer { padding: 22px; border-top: 1px solid var(--line); color: var(--muted); 
 .order-filters input, .order-filters select { padding: 9px 11px; }
 .filter-results { margin: 0 0 10px auto; color: var(--muted); font-size: 11px; }
 @media (max-width: 700px) { .order-filters { align-items: stretch; flex-direction: column; } .order-filters label, .order-filters .status-filter { min-width: 0; } .filter-results { margin: 0; } }
+
+
+/* Navegación entre módulos independientes */
+.module-nav { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.module-nav a { padding: 9px 12px; border-radius: 6px; color: #e7edf5; text-decoration: none; font-size: 12px; font-weight: 700; }
+.module-nav a:hover { background: #ffffff1a; }
+body[data-page="inicio"] .module-nav a[data-nav="inicio"],
+body[data-page="clientes"] .module-nav a[data-nav="clientes"],
+body[data-page="productos"] .module-nav a[data-nav="productos"],
+body[data-page="pedidos"] .module-nav a[data-nav="pedidos"],
+body[data-page="despachos"] .module-nav a[data-nav="despachos"] { background: var(--red); color: #fff; }
+
+/* Cada URL muestra únicamente su módulo; el almacenamiento sigue siendo compartido. */
+body[data-page="inicio"] .customers-workspace,
+body[data-page="inicio"] .products-workspace,
+body[data-page="inicio"] main > .workspace:not(.customers-workspace):not(.products-workspace),
+body[data-page="inicio"] .dispatch-workspace { display: none; }
+
+body[data-page="clientes"] .intro,
+body[data-page="clientes"] .stats,
+body[data-page="clientes"] .products-workspace,
+body[data-page="clientes"] main > .workspace:not(.customers-workspace),
+body[data-page="clientes"] .dispatch-workspace { display: none; }
+
+body[data-page="productos"] .intro,
+body[data-page="productos"] .stats,
+body[data-page="productos"] .customers-workspace,
+body[data-page="productos"] main > .workspace:not(.customers-workspace):not(.products-workspace),
+body[data-page="productos"] .dispatch-workspace { display: none; }
+
+body[data-page="pedidos"] .intro,
+body[data-page="pedidos"] .stats,
+body[data-page="pedidos"] .customers-workspace,
+body[data-page="pedidos"] .products-workspace,
+body[data-page="pedidos"] .dispatch-workspace { display: none; }
+
+body[data-page="despachos"] .intro,
+body[data-page="despachos"] .stats,
+body[data-page="despachos"] main > .workspace { display: none; }
+
+@media (max-width: 900px) {
+  .topbar { padding: 12px 5vw; flex-wrap: wrap; gap: 12px; }
+  .module-nav { width: 100%; justify-content: flex-start; }
+}
