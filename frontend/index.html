@@ -33,6 +33,38 @@
       <article class="stat-card"><span>Monto total registrado</span><strong id="total-amount">S/ 0.00</strong><small>Suma de los pedidos</small></article>
     </section>
 
+    <section class="workspace customers-workspace">
+      <div class="section-heading">
+        <div><p class="eyebrow">DIRECTORIO COMERCIAL</p><h2>Clientes mayoristas</h2></div>
+        <button class="button button-primary" id="new-customer-button" type="button">+ Nuevo cliente</button>
+      </div>
+      <form class="customer-form hidden" id="customer-form">
+        <div class="form-heading">
+          <div><p class="eyebrow">NUEVO REGISTRO</p><h3>Datos del cliente</h3></div>
+          <button class="icon-button" id="close-customer-form-button" type="button" aria-label="Cerrar formulario">×</button>
+        </div>
+        <div class="form-grid">
+          <label>RUC<input id="customer-ruc" inputmode="numeric" maxlength="11" minlength="11" pattern="[0-9]{11}" required placeholder="RUC de 11 dígitos"></label>
+          <label>Razón social<input id="customer-business-name" maxlength="120" required placeholder="Nombre o razón social"></label>
+          <label>Persona de contacto<input id="customer-contact" maxlength="100" placeholder="Nombre del contacto"></label>
+          <label>Teléfono<input id="customer-phone" type="tel" maxlength="20" placeholder="Teléfono de contacto"></label>
+          <label>Dirección de entrega<input id="customer-address" maxlength="160" required placeholder="Dirección del cliente"></label>
+          <label>Zona o sede<input id="customer-zone" maxlength="100" required placeholder="Ej. Lima Norte"></label>
+        </div>
+        <div class="form-actions">
+          <button class="button button-secondary" id="cancel-customer-button" type="button">Cancelar</button>
+          <button class="button button-primary" type="submit">Guardar cliente</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table class="customers-table">
+          <thead><tr><th>RUC</th><th>Razón social</th><th>Contacto</th><th>Teléfono</th><th>Zona</th><th>Dirección</th></tr></thead>
+          <tbody id="customers-table"><tr class="empty-row"><td colspan="6">Todavía no hay clientes registrados.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="storage-note">El directorio es una referencia de prueba almacenada en este navegador.</p>
+    </section>
+
     <section class="workspace">
       <div class="section-heading">
         <div><p class="eyebrow">OPERACIONES</p><h2>Pedidos mayoristas</h2></div>
@@ -46,7 +78,7 @@
         </div>
 
         <div class="form-grid">
-          <label>Cliente o razón social<input id="customer-name" maxlength="100" required placeholder="Nombre del cliente"></label>
+          <label>Cliente mayorista<select id="customer-select" required><option value="">Selecciona un cliente registrado</option></select></label>
           <label>Número de pedido<input id="order-reference" maxlength="30" required placeholder="Ej. PED-0001"></label>
           <label>Fecha del pedido<input id="order-date" type="date" required></label>
           <label>Sede o destino<input id="order-destination" maxlength="100" required placeholder="Ej. Lima Norte"></label>
