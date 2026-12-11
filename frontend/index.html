@@ -141,6 +141,19 @@
         </div>
       </form>
 
+      <div class="order-filters">
+        <label class="search-field">Buscar pedido
+          <input id="order-search" type="search" placeholder="N.º de pedido, cliente o destino" autocomplete="off">
+        </label>
+        <label class="status-filter">Filtrar por estado
+          <select id="order-status-filter">
+            <option value="Todos">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Despachado">Despachado</option>
+          </select>
+        </label>
+        <span class="filter-results" id="order-filter-results" aria-live="polite">0 pedidos</span>
+      </div>
       <div class="table-wrap">
         <table class="orders-table">
           <thead><tr><th>N.º pedido</th><th>Cliente</th><th>Destino</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Detalle</th></tr></thead>
