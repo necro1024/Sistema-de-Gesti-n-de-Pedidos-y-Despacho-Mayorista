@@ -6,7 +6,7 @@ const IGV_RATE = 0.18;
 const elements = {
   date: document.querySelector("#current-date"), ordersCount: document.querySelector("#orders-count"),
   pendingCount: document.querySelector("#pending-count"), totalAmount: document.querySelector("#total-amount"),
-  table: document.querySelector("#orders-table"), form: document.querySelector("#order-form"),
+  table: document.querySelector("#orders-table"), search: document.querySelector("#order-search"), statusFilter: document.querySelector("#order-status-filter"), filterResults: document.querySelector("#order-filter-results"), form: document.querySelector("#order-form"),
   newButton: document.querySelector("#new-order-button"), closeButton: document.querySelector("#close-form-button"),
   cancelButton: document.querySelector("#cancel-button"), addProductButton: document.querySelector("#add-product-button"),
   productsBody: document.querySelector("#products-body"), customerSelect: document.querySelector("#customer-select"),
@@ -220,11 +220,21 @@ function render() {
   elements.ordersCount.textContent = orders.length;
   elements.pendingCount.textContent = orders.filter(order => (order.status || "Pendiente") === "Pendiente").length;
   elements.totalAmount.textContent = money(orders.reduce((sum, order) => sum + (Number(order.total) || 0), 0));
-  if (!orders.length) {
-    elements.table.innerHTML = '<tr class="empty-row"><td colspan="7">Todavía no hay pedidos registrados.</td></tr>';
+  const term = elements.search.value.trim().toLocaleLowerCase("es");
+  const statusFilter = elements.statusFilter.value;
+  const filtered = orders.filter(order => {
+    const status = order.status || "Pendiente";
+    const searchable = [order.reference, order.customer, order.destination, order.customerRuc].join(" ").toLocaleLowerCase("es");
+    return (!term || searchable.includes(term)) && (statusFilter === "Todos" || status === statusFilter);
+  });
+  elements.filterResults.textContent = filtered.length + (filtered.length === 1 ? " pedido encontrado" : " pedidos encontrados");
+  if (!filtered.length) {
+    elements.table.innerHTML = '<tr class="empty-row"><td colspan="7">' +
+      (orders.length ? "No hay pedidos que coincidan con los filtros." : "Todavía no hay pedidos registrados.") +
+      '</td></tr>';
     return;
   }
-  elements.table.innerHTML = orders.map(order => {
+  elements.table.innerHTML = filtered.map(order => {
     const status = order.status || "Pendiente";
     const statusClass = status === "Despachado" ? "status-dispatched" : "status-pending";
     return '<tr><td><strong>' + escapeHtml(order.reference) + '</strong></td>' +
@@ -411,6 +421,8 @@ elements.dispatchForm.addEventListener("submit", event => {
   renderDispatches();
   alert("El despacho se registró correctamente y el pedido cambió a estado Despachado.");
 });
+elements.search.addEventListener("input", render);
+elements.statusFilter.addEventListener("change", render);
 elements.table.addEventListener("click", event => {
   const button = event.target.closest(".details-button");
   if (!button) return;
