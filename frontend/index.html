@@ -151,6 +151,44 @@
     </section>
   </main>
 
+
+    <section class="workspace dispatch-workspace">
+      <div class="section-heading">
+        <div><p class="eyebrow">DISTRIBUCIÓN</p><h2>Gestión de despachos</h2></div>
+        <span class="dispatch-summary" id="dispatch-pending-summary">0 pedidos pendientes</span>
+      </div>
+      <div class="dispatch-columns">
+        <div>
+          <h3 class="dispatch-subheading">Pedidos pendientes de despacho</h3>
+          <div class="table-wrap dispatch-table-wrap">
+            <table class="dispatch-table">
+              <thead><tr><th>Pedido</th><th>Cliente</th><th>Destino</th><th>Total</th><th>Acción</th></tr></thead>
+              <tbody id="dispatch-pending-table"><tr class="empty-row"><td colspan="5">No hay pedidos pendientes.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <form class="dispatch-form hidden" id="dispatch-form">
+          <div class="form-heading"><div><p class="eyebrow">REGISTRO OPERATIVO</p><h3>Registrar despacho</h3></div></div>
+          <p class="dispatch-selected-order" id="dispatch-selected-order">Selecciona un pedido pendiente.</p>
+          <label>Fecha de despacho<input id="dispatch-date" type="date" required></label>
+          <label>Responsable del despacho<input id="dispatch-responsible" maxlength="100" required placeholder="Nombre del responsable"></label>
+          <label>Observaciones<textarea id="dispatch-notes" rows="2" maxlength="250" placeholder="Detalle opcional"></textarea></label>
+          <div class="form-actions">
+            <button class="button button-secondary" id="cancel-dispatch-button" type="button">Cancelar</button>
+            <button class="button button-primary" type="submit">Confirmar despacho</button>
+          </div>
+        </form>
+      </div>
+      <h3 class="dispatch-subheading history-heading">Historial de despachos</h3>
+      <div class="table-wrap">
+        <table class="dispatch-table">
+          <thead><tr><th>Pedido</th><th>Cliente</th><th>Destino</th><th>Fecha</th><th>Responsable</th><th>Observaciones</th></tr></thead>
+          <tbody id="dispatch-history-table"><tr class="empty-row"><td colspan="6">Todavía no hay despachos registrados.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="storage-note">El registro de despachos forma parte del prototipo y se almacena en este navegador.</p>
+    </section>
+
   <footer>Proyecto académico · Ingeniería de Sistemas</footer>
 </body>
 </html>
