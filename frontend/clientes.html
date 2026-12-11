@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sistema de Gestión de Pedidos y Despacho Mayorista">
+  <title>Clientes | Sistema de Gestión Mayorista</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script src="./js/app.js" defer></script>
+</head>
+<body data-page="clientes">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">G</span>
+      <div><strong>GLORIA</strong><small>Logística y distribución</small></div>
+    </div>
+    <span class="environment">PROTOTIPO ACADÉMICO</span>
+    <nav class="module-nav" aria-label="Navegación principal">
+      <a href="./index.html" data-nav="inicio">Inicio</a>
+      <a href="./clientes.html" data-nav="clientes">Clientes</a>
+      <a href="./productos.html" data-nav="productos">Productos</a>
+      <a href="./pedidos.html" data-nav="pedidos">Pedidos</a>
+      <a href="./despachos.html" data-nav="despachos">Despachos</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">GESTIÓN LOGÍSTICA</p>
+        <h1>Sistema de Gestión de Pedidos y Despacho Mayorista</h1>
+        <p class="subtitle">Registro y seguimiento de pedidos, productos y montos.</p>
+      </div>
+      <div class="date-card"><span>FECHA DE TRABAJO</span><strong id="current-date">—</strong></div>
+    </section>
+
+    <section class="stats" aria-label="Resumen del sistema">
+      <article class="stat-card"><span>Pedidos registrados</span><strong id="orders-count">0</strong><small>Total almacenado en este navegador</small></article>
+      <article class="stat-card"><span>Pendientes</span><strong id="pending-count">0</strong><small>Por atender</small></article>
+      <article class="stat-card"><span>Monto total registrado</span><strong id="total-amount">S/ 0.00</strong><small>Suma de los pedidos</small></article>
+    </section>
+
+    <section class="workspace customers-workspace">
+      <div class="section-heading">
+        <div><p class="eyebrow">DIRECTORIO COMERCIAL</p><h2>Clientes mayoristas</h2></div>
+        <button class="button button-primary" id="new-customer-button" type="button">+ Nuevo cliente</button>
+      </div>
+      <form class="customer-form hidden" id="customer-form">
+        <div class="form-heading">
+          <div><p class="eyebrow">NUEVO REGISTRO</p><h3>Datos del cliente</h3></div>
+          <button class="icon-button" id="close-customer-form-button" type="button" aria-label="Cerrar formulario">×</button>
+        </div>
+        <div class="form-grid">
+          <label>RUC<input id="customer-ruc" inputmode="numeric" maxlength="11" minlength="11" pattern="[0-9]{11}" required placeholder="RUC de 11 dígitos"></label>
+          <label>Razón social<input id="customer-business-name" maxlength="120" required placeholder="Nombre o razón social"></label>
+          <label>Persona de contacto<input id="customer-contact" maxlength="100" placeholder="Nombre del contacto"></label>
+          <label>Teléfono<input id="customer-phone" type="tel" maxlength="20" placeholder="Teléfono de contacto"></label>
+          <label>Dirección de entrega<input id="customer-address" maxlength="160" required placeholder="Dirección del cliente"></label>
+          <label>Zona o sede<input id="customer-zone" maxlength="100" required placeholder="Ej. Lima Norte"></label>
+        </div>
+        <div class="form-actions">
+          <button class="button button-secondary" id="cancel-customer-button" type="button">Cancelar</button>
+          <button class="button button-primary" type="submit">Guardar cliente</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table class="customers-table">
+          <thead><tr><th>RUC</th><th>Razón social</th><th>Contacto</th><th>Teléfono</th><th>Zona</th><th>Dirección</th></tr></thead>
+          <tbody id="customers-table"><tr class="empty-row"><td colspan="6">Todavía no hay clientes registrados.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="storage-note">El directorio es una referencia de prueba almacenada en este navegador.</p>
+    </section>
+
+    <section class="workspace products-workspace">
+      <div class="section-heading">
+        <div><p class="eyebrow">CATÁLOGO COMERCIAL</p><h2>Productos</h2></div>
+        <button class="button button-primary" id="new-catalog-product-button" type="button">+ Nuevo producto</button>
+      </div>
+      <form class="catalog-form hidden" id="catalog-form">
+        <div class="form-heading">
+          <div><p class="eyebrow">NUEVO REGISTRO</p><h3>Datos del producto</h3></div>
+          <button class="icon-button" id="close-catalog-form-button" type="button" aria-label="Cerrar formulario">×</button>
+        </div>
+        <div class="form-grid">
+          <label>Código del producto<input id="catalog-product-code" maxlength="30" required placeholder="Ej. LEC-001"></label>
+          <label>Nombre del producto<input id="catalog-product-name" maxlength="120" required placeholder="Ej. Leche evaporada"></label>
+          <label>Categoría<input id="catalog-product-category" maxlength="80" required placeholder="Ej. Lácteos"></label>
+          <label>Unidad de medida<input id="catalog-product-unit" maxlength="30" required placeholder="Ej. caja, unidad, paquete"></label>
+          <label>Precio unitario (S/)<input id="catalog-product-price" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+        </div>
+        <div class="form-actions">
+          <button class="button button-secondary" id="cancel-catalog-form-button" type="button">Cancelar</button>
+          <button class="button button-primary" type="submit">Guardar producto</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table class="catalog-table">
+          <thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Unidad</th><th>Precio unitario</th></tr></thead>
+          <tbody id="catalog-table"><tr class="empty-row"><td colspan="5">Todavía no hay productos registrados.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="storage-note">El catálogo es una referencia de prueba almacenada en este navegador.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="section-heading">
+        <div><p class="eyebrow">OPERACIONES</p><h2>Pedidos mayoristas</h2></div>
+        <button class="button button-primary" id="new-order-button" type="button">+ Nuevo pedido</button>
+      </div>
+
+      <form class="order-form hidden" id="order-form">
+        <div class="form-heading">
+          <div><p class="eyebrow">NUEVO REGISTRO</p><h3>Datos del pedido</h3></div>
+          <button class="icon-button" id="close-form-button" type="button" aria-label="Cerrar formulario">×</button>
+        </div>
+
+        <div class="form-grid">
+          <label>Cliente mayorista<select id="customer-select" required><option value="">Selecciona un cliente registrado</option></select></label>
+          <label>Número de pedido<input id="order-reference" maxlength="30" required placeholder="Ej. PED-0001"></label>
+          <label>Fecha del pedido<input id="order-date" type="date" required></label>
+          <label>Sede o destino<input id="order-destination" maxlength="100" required placeholder="Ej. Lima Norte"></label>
+          <label class="full-width">Observaciones<textarea id="order-notes" maxlength="250" rows="2" placeholder="Detalle opcional del pedido"></textarea></label>
+        </div>
+
+        <div class="products-heading">
+          <div><p class="eyebrow">DETALLE COMERCIAL</p><h3>Productos solicitados</h3></div>
+          <button class="button button-secondary" id="add-product-button" type="button">+ Agregar producto</button>
+        </div>
+        <div class="products-table-wrap">
+          <table class="products-table">
+            <thead><tr><th>Producto del catálogo</th><th>Cantidad</th><th>Precio unitario (S/)</th><th>Subtotal (S/)</th><th></th></tr></thead>
+            <tbody id="products-body"></tbody>
+          </table>
+        </div>
+
+        <div class="order-bottom">
+          <p class="form-hint">El IGV se calcula al 18 % sobre el subtotal. Los precios deben ingresarse en soles.</p>
+          <div class="totals">
+            <div><span>Subtotal</span><strong id="subtotal-value">S/ 0.00</strong></div>
+            <div><span>IGV (18 %)</span><strong id="igv-value">S/ 0.00</strong></div>
+            <div class="grand-total"><span>Total</span><strong id="grand-total-value">S/ 0.00</strong></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="button button-secondary" id="cancel-button" type="button">Cancelar</button>
+          <button class="button button-primary" type="submit">Guardar pedido</button>
+        </div>
+      </form>
+
+      <div class="order-filters">
+        <label class="search-field">Buscar pedido
+          <input id="order-search" type="search" placeholder="N.º de pedido, cliente o destino" autocomplete="off">
+        </label>
+        <label class="status-filter">Filtrar por estado
+          <select id="order-status-filter">
+            <option value="Todos">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Despachado">Despachado</option>
+          </select>
+        </label>
+        <span class="filter-results" id="order-filter-results" aria-live="polite">0 pedidos</span>
+      </div>
+      <div class="table-wrap">
+        <table class="orders-table">
+          <thead><tr><th>N.º pedido</th><th>Cliente</th><th>Destino</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Detalle</th></tr></thead>
+          <tbody id="orders-table"><tr class="empty-row"><td colspan="7">Todavía no hay pedidos registrados.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="storage-note">Los registros de esta versión se guardan únicamente en el almacenamiento local del navegador. No representan operaciones reales de la empresa.</p>
+    </section>
+  </main>
+
+
+    <section class="workspace dispatch-workspace">
+      <div class="section-heading">
+        <div><p class="eyebrow">DISTRIBUCIÓN</p><h2>Gestión de despachos</h2></div>
+        <span class="dispatch-summary" id="dispatch-pending-summary">0 pedidos pendientes</span>
+      </div>
+      <div class="dispatch-columns">
+        <div>
+          <h3 class="dispatch-subheading">Pedidos pendientes de despacho</h3>
+          <div class="table-wrap dispatch-table-wrap">
+            <table class="dispatch-table">
+              <thead><tr><th>Pedido</th><th>Cliente</th><th>Destino</th><th>Total</th><th>Acción</th></tr></thead>
+              <tbody id="dispatch-pending-table"><tr class="empty-row"><td colspan="5">No hay pedidos pendientes.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <form class="dispatch-form hidden" id="dispatch-form">
+          <div class="form-heading"><div><p class="eyebrow">REGISTRO OPERATIVO</p><h3>Registrar despacho</h3></div></div>
+          <p class="dispatch-selected-order" id="dispatch-selected-order">Selecciona un pedido pendiente.</p>
+          <label>Fecha de despacho<input id="dispatch-date" type="date" required></label>
+          <label>Responsable del despacho<input id="dispatch-responsible" maxlength="100" required placeholder="Nombre del responsable"></label>
+          <label>Observaciones<textarea id="dispatch-notes" rows="2" maxlength="250" placeholder="Detalle opcional"></textarea></label>
+          <div class="form-actions">
+            <button class="button button-secondary" id="cancel-dispatch-button" type="button">Cancelar</button>
+            <button class="button button-primary" type="submit">Confirmar despacho</button>
+          </div>
+        </form>
+      </div>
+      <h3 class="dispatch-subheading history-heading">Historial de despachos</h3>
+      <div class="table-wrap">
+        <table class="dispatch-table">
+          <thead><tr><th>Pedido</th><th>Cliente</th><th>Destino</th><th>Fecha</th><th>Responsable</th><th>Observaciones</th></tr></thead>
+          <tbody id="dispatch-history-table"><tr class="empty-row"><td colspan="6">Todavía no hay despachos registrados.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="storage-note">El registro de despachos forma parte del prototipo y se almacena en este navegador.</p>
+    </section>
+
+  <footer>Proyecto académico · Ingeniería de Sistemas</footer>
+</body>
+</html>
